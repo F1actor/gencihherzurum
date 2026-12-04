@@ -2,6 +2,17 @@ const cron = require('node-cron');
 const { query } = require('../config/database');
 const { sendWeeklySummaryEmail } = require('./emailService');
 
+// 24 saatte e-postasını doğrulamayan (bot / sahte) kayıtları temizle
+async function cleanupUnverifiedUsers() {
+  try {
+    const { deleteStaleUnverifiedUsers } = require('../modules/auth/authService');
+    const removed = await deleteStaleUnverifiedUsers();
+    if (removed > 0) console.log(`Doğrulanmamış ${removed} kayıt temizlendi.`);
+  } catch (err) {
+    console.error('Doğrulanmamış kayıt temizleme hatası:', err.message);
+  }
+}
+
 async function getActiveUnits() {
   const rows = await query.all('SELECT name FROM units WHERE isActive = 1 ORDER BY name ASC');
   return rows.map(row => row.name);
@@ -32,7 +43,8 @@ async function checkUnitActivity() {
         const registrationDate = new Date(president.createdAt);
         if (registrationDate < fourteenDaysAgo) {
           isInactive = true;
-          lastDate = president.createdAt.split(' ')[0];
+          // MySQL DATETIME alanını Date nesnesi olarak döndürür (metin değil); YYYY-MM-DD biçimine çevir
+          lastDate = registrationDate.toLocaleDateString('sv-SE');
         }
       } else {
         if (lastDate < fourteenDaysAgoStr) {
@@ -147,6 +159,9 @@ async function sendWeeklySummary() {
 
 // Zamanlanmış Görevleri Başlat
 function initCronJobs() {
+  // Her saat başı doğrulanmamış sahte kayıtları temizle
+  cron.schedule('15 * * * *', () => { cleanupUnverifiedUsers(); });
+
   // Her gün gece yarısı pasiflik kontrolü
   cron.schedule('0 0 * * *', () => { checkUnitActivity(); });
 
@@ -159,10 +174,12 @@ function initCronJobs() {
   console.log('Cron Job planlayıcıları aktif edildi.');
   
   setTimeout(() => { checkUnitActivity(); }, 10000);
+  setTimeout(() => { cleanupUnverifiedUsers(); }, 15000);
 }
 
 module.exports = {
   initCronJobs,
+  cleanupUnverifiedUsers,
   checkUnitActivity,
   calculateMonthlyChampion,
   sendWeeklySummary

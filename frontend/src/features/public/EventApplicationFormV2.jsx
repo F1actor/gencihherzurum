@@ -1,11 +1,11 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CalendarDays, Heart, MapPin } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { API_URL, safeJson } from '../../shared/config/api';
 import { formatPhone, grades, needsEmploymentStatus, needsGrade, needsUniversityDetails, universities } from '../../shared/config/educationCatalog';
 import EducationStatusPicker from '../../shared/ui/EducationStatusPicker';
 import KvkkConsent from '../../shared/ui/KvkkConsent';
-import GoogleRecaptcha from '../../shared/ui/GoogleRecaptcha';
+import GoogleRecaptcha, { RECAPTCHA_ENABLED } from '../../shared/ui/GoogleRecaptcha';
 
 const empty = { fullName: '', phoneNumber: '', educationStatus: '', university: '', faculty: '', department: '', grade: '', employmentStatus: '', kvkkAccepted: false };
 const input = { width: '100%', boxSizing: 'border-box', padding: '13px 15px', border: '1px solid #cbd5e1', borderRadius: 10, fontSize: '1rem', background: '#fff', color: '#1e293b' };
@@ -17,6 +17,7 @@ export default function EventApplicationFormV2() {
   const [notice, setNotice] = useState('');
   const [loading, setLoading] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const recaptchaRef = useRef(null);
 
   const universityFlow = needsUniversityDetails(form.educationStatus);
   const employment = needsEmploymentStatus(form.educationStatus);
@@ -39,7 +40,7 @@ export default function EventApplicationFormV2() {
 
   const submit = async eventSubmit => {
     eventSubmit.preventDefault();
-    if (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+    if (RECAPTCHA_ENABLED && !recaptchaToken) {
       setNotice('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.');
       return;
     }
@@ -67,6 +68,7 @@ export default function EventApplicationFormV2() {
     } catch (error) {
       setNotice(error.message);
     } finally {
+      recaptchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -87,6 +89,7 @@ export default function EventApplicationFormV2() {
 
         {/* Google reCAPTCHA Doğrulama */}
         <GoogleRecaptcha
+          ref={recaptchaRef}
           onChange={setRecaptchaToken}
         />
 

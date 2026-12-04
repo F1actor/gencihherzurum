@@ -25,8 +25,11 @@ const PORT = process.env.PORT || 5000;
 const isProduction = process.env.NODE_ENV === 'production';
 const allowedOrigins = (process.env.CLIENT_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean);
 
-// Reverse proxy (Nginx, cPanel, Cloudflare) arkasında doğru istemci IP tespiti için
-app.set('trust proxy', 1);
+// Reverse proxy (Nginx, cPanel/Passenger, Cloudflare) arkasında doğru istemci IP tespiti için.
+// Sadece gerçekten bir proxy arkasındaysa açın; aksi halde X-Forwarded-For sahteleştirilip hız sınırları atlatılabilir.
+// TRUST_PROXY=1 -> tek proxy, TRUST_PROXY=2 -> iki katman (ör. Cloudflare + Nginx)
+const trustProxyHops = Number.parseInt(process.env.TRUST_PROXY || '0', 10);
+if (trustProxyHops > 0) app.set('trust proxy', trustProxyHops);
 
 // CORS Yapılandırması (React ön yüzü ile iletişim için)
 app.use(cors({
@@ -42,10 +45,16 @@ app.use(cors({
 app.use(securityHeaders);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
-app.use('/api/auth', createRateLimiter({ windowMs: 15 * 60 * 1000, max: 20 }));
-app.use('/api/muhabbet/apply', createRateLimiter({ windowMs: 60 * 60 * 1000, max: 10 }));
-app.use('/api/volunteers', createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 }));
-app.use('/api/application-events', createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 }));
+// Genel hız sınırları yalnızca oturumsuz POST isteklerini (herkese açık formlar) sayar.
+// Oturum yenileme ve admin paneli istekleri etkilenmez; herkese açık formların ayrıca
+// kendi route bazlı sınırları vardır (botProtection.createStrictLimiter).
+const publicPostsOnly = limiter => (req, res, next) => (
+  req.method === 'POST' && !req.headers.authorization ? limiter(req, res, next) : next()
+);
+app.use('/api/auth', publicPostsOnly(createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 })));
+app.use('/api/muhabbet/apply', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 10 })));
+app.use('/api/volunteers', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })));
+app.use('/api/application-events', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })));
 
 // Uploads (kanıt resimleri) static olarak sun
 app.use('/uploads', express.static(uploadDirectory));

@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useAuth } from '../../shared/context/AuthContext';
 import { useNotification } from '../../shared/context/NotificationContext';
 import { User, Mail, Lock, Phone, Loader, Check } from 'lucide-react';
 import AuthLayout from './AuthLayout';
-import GoogleRecaptcha from '../../shared/ui/GoogleRecaptcha';
+import GoogleRecaptcha, { RECAPTCHA_ENABLED } from '../../shared/ui/GoogleRecaptcha';
 
 export default function Register({ onLoginRedirect, onRegisterSuccess }) {
   const { register, setLoadingScreen } = useAuth();
@@ -17,6 +17,7 @@ export default function Register({ onLoginRedirect, onRegisterSuccess }) {
   const [kvkkAccepted, setKvkkAccepted] = useState(false);
   const [showKvkkModal, setShowKvkkModal] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const recaptchaRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,7 +26,7 @@ export default function Register({ onLoginRedirect, onRegisterSuccess }) {
       return;
     }
 
-    if (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+    if (RECAPTCHA_ENABLED && !recaptchaToken) {
       showNotification('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.', 'warning');
       return;
     }
@@ -42,6 +43,7 @@ export default function Register({ onLoginRedirect, onRegisterSuccess }) {
     } catch (err) {
       showNotification(err.message || 'Kayıt sırasında bir hata oluştu.', 'error');
     } finally {
+      recaptchaRef.current?.reset();
       setLoading(false);
       setLoadingScreen(false);
     }
@@ -177,6 +179,7 @@ export default function Register({ onLoginRedirect, onRegisterSuccess }) {
 
         {/* Google reCAPTCHA Doğrulama */}
         <GoogleRecaptcha
+          ref={recaptchaRef}
           onChange={setRecaptchaToken}
           style={{ marginBottom: '16px' }}
         />

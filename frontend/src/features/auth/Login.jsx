@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useAuth } from '../../shared/context/AuthContext';
 import { useNotification } from '../../shared/context/NotificationContext';
 import { Eye, EyeOff, Lock, Mail, Loader } from 'lucide-react';
 import AuthLayout from './AuthLayout';
 import { API_URL, safeJson } from '../../shared/config/api';
-import GoogleRecaptcha from '../../shared/ui/GoogleRecaptcha';
+import GoogleRecaptcha, { RECAPTCHA_ENABLED } from '../../shared/ui/GoogleRecaptcha';
 
 export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
   const { login, setLoadingScreen } = useAuth();
@@ -20,9 +20,14 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const recaptchaRef = useRef(null);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!resetMode && RECAPTCHA_ENABLED && !recaptchaToken) {
+      showNotification('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.', 'warning');
+      return;
+    }
     setLoading(true);
     setLoadingScreen(true);
 
@@ -49,12 +54,6 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
           showNotification(data.message, 'error');
         }
       } else if (forgotMode) {
-        if (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken) {
-          showNotification('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.', 'warning');
-          setLoading(false);
-          setLoadingScreen(false);
-          return;
-        }
 
         // Şifre Sıfırlama Kodu Gönderme
         let res;
@@ -80,7 +79,7 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
         }
       } else {
         // Normal Login
-        await login(email, password);
+        await login(email, password, recaptchaToken);
         showNotification('Başarıyla giriş yapıldı. Hoş geldiniz!', 'success');
       }
     } catch (err) {
@@ -91,6 +90,8 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
         showNotification(err.message || 'Bir hata oluştu.', 'error');
       }
     } finally {
+      // reCAPTCHA token'ı tek kullanımlıktır; her denemeden sonra yenilenmeli
+      recaptchaRef.current?.reset();
       setLoading(false);
       setLoadingScreen(false);
     }
@@ -117,7 +118,7 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               style={{ paddingLeft: '40px', width: '100%' }}
-              disabled={loading || (forgotMode && !resetMode)}
+              disabled={loading || resetMode}
             />
           </div>
         </div>
@@ -203,8 +204,9 @@ export default function Login({ onRegisterRedirect, onVerifyRedirect }) {
           </>
         )}
 
-        {forgotMode && !resetMode && (
+        {!resetMode && (
           <GoogleRecaptcha
+            ref={recaptchaRef}
             onChange={setRecaptchaToken}
             style={{ marginBottom: '16px' }}
           />

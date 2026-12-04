@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Send, AlertCircle, Phone, ChevronDown, X, GraduationCap, Loader } from 'lucide-react';
 import logoImg from '../../assets/logo.jpg';
 import { API_URL, safeJson } from '../../shared/config/api';
-import GoogleRecaptcha from '../../shared/ui/GoogleRecaptcha';
+import GoogleRecaptcha, { RECAPTCHA_ENABLED } from '../../shared/ui/GoogleRecaptcha';
 
 export default function MuhabbetApply() {
   const [formData, setFormData] = useState({
@@ -18,6 +18,7 @@ export default function MuhabbetApply() {
   const [success, setSuccess] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const recaptchaRef = useRef(null);
 
   // Modal state
   const [isGradeModalOpen, setIsGradeModalOpen] = useState(false);
@@ -48,7 +49,7 @@ export default function MuhabbetApply() {
       return;
     }
 
-    if (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+    if (RECAPTCHA_ENABLED && !recaptchaToken) {
       setError('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.');
       return;
     }
@@ -81,6 +82,7 @@ export default function MuhabbetApply() {
     } catch (err) {
       setError(err.message);
     } finally {
+      recaptchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -203,6 +205,7 @@ export default function MuhabbetApply() {
 
                 {/* Google reCAPTCHA Doğrulama */}
                 <GoogleRecaptcha
+                  ref={recaptchaRef}
                   onChange={setRecaptchaToken}
                   style={{ marginTop: '10px' }}
                 />

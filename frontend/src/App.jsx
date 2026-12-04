@@ -17,6 +17,7 @@ import { NewsPage, NewsDetailPage, StaticPage } from './features/public/NewsPage
 import EventApplicationForm from './features/public/EventApplicationFormV2';
 import EventFormsPage from './features/public/EventFormsPage';
 import KvkkPage from './features/public/KvkkPage';
+import SeoManager from './shared/ui/SeoManager';
 
 const AdminDashboard = lazy(() => import('./features/dashboard/AdminDashboard'));
 const UnitDashboard = lazy(() => import('./features/dashboard/UnitDashboard'));
@@ -125,6 +126,7 @@ export default function App() {
     <NotificationProvider>
       <AuthProvider>
         <BrowserRouter>
+          <SeoManager />
           <Suspense fallback={<RouteLoader />}>
           <Routes>
             <Route path="/" element={<PublicHome />} />

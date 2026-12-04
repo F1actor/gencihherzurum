@@ -4,7 +4,6 @@ const authController = require('./authController');
 const authValidator = require('./authValidator');
 const { authenticateToken } = require('../../middleware/authMiddleware');
 const {
-  verifyHoneypot,
   verifyRecaptcha,
   createStrictLimiter
 } = require('../../middleware/botProtection');
@@ -31,42 +30,26 @@ const resendLimiter = createStrictLimiter({
 const loginLimiter = createStrictLimiter({
   windowMs: 10 * 60 * 1000,
   max: 10,
-  message: 'Çok fazla hatalı giriş denemesi. Lütfen 10 dakika sonra tekrar deneyin.'
+  message: 'Çok fazla giriş denemesi. Lütfen 10 dakika sonra tekrar deneyin.'
 });
 
-router.post(
-  '/register',
-  registerLimiter,
-  verifyHoneypot,
-  verifyRecaptcha,
-  authValidator.validateRegister,
-  authController.register
-);
+const otpLimiter = createStrictLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  message: 'Çok fazla kod denemesi yapıldı. Lütfen 15 dakika sonra tekrar deneyin.'
+});
 
-router.post(
-  '/forgot-password',
-  forgotLimiter,
-  verifyHoneypot,
-  verifyRecaptcha,
-  authValidator.validateForgotPassword,
-  authController.forgotPassword
-);
+// Herkese açık, e-posta gönderen veya hesap açan uçlar: hız sınırı + reCAPTCHA
+router.post('/register', registerLimiter, verifyRecaptcha, authValidator.validateRegister, authController.register);
+router.post('/forgot-password', forgotLimiter, verifyRecaptcha, authValidator.validateForgotPassword, authController.forgotPassword);
+router.post('/login', loginLimiter, verifyRecaptcha, authValidator.validateLogin, authController.login);
 
-router.post(
-  '/resend-otp',
-  resendLimiter,
-  authController.resendOtp
-);
+// Kod uçları: reCAPTCHA yerine sıkı hız sınırı + e-posta bazlı bekleme süresi
+router.post('/resend-otp', resendLimiter, authValidator.validateForgotPassword, authController.resendOtp);
+router.post('/verify-otp', otpLimiter, authValidator.validateVerifyOtp, authController.verifyOtp);
+router.post('/reset-password', otpLimiter, authValidator.validateResetPassword, authController.resetPassword);
 
-router.post(
-  '/login',
-  loginLimiter,
-  authValidator.validateLogin,
-  authController.login
-);
-
-router.post('/verify-otp', authValidator.validateVerifyOtp, authController.verifyOtp);
-router.post('/reset-password', authValidator.validateResetPassword, authController.resetPassword);
+// Oturumlu uçlar
 router.get('/me', authenticateToken, authController.getMe);
 router.post('/refresh', authenticateToken, authController.refreshSession);
 router.put('/update-profile', authenticateToken, authController.updateProfile);

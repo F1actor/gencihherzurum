@@ -1,11 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { ArrowLeft, CheckCircle2, HeartHandshake } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { API_URL, safeJson } from '../../shared/config/api';
 import { formatPhone, grades, needsEmploymentStatus, needsGrade, needsUniversityDetails, universities } from '../../shared/config/educationCatalog';
 import EducationStatusPicker from '../../shared/ui/EducationStatusPicker';
 import KvkkConsent from '../../shared/ui/KvkkConsent';
-import GoogleRecaptcha from '../../shared/ui/GoogleRecaptcha';
+import GoogleRecaptcha, { RECAPTCHA_ENABLED } from '../../shared/ui/GoogleRecaptcha';
 
 const empty = { fullName: '', phoneNumber: '', educationStatus: '', university: '', faculty: '', department: '', grade: '', employmentStatus: '', kvkkAccepted: false };
 const input = { width: '100%', boxSizing: 'border-box', padding: '12px 13px', border: '1px solid #dbe3ec', borderRadius: 10, fontSize: 14, background: '#fff' };
@@ -16,6 +16,7 @@ export default function VolunteerApply() {
   const [result, setResult] = useState('');
   const [loading, setLoading] = useState(false);
   const [recaptchaToken, setRecaptchaToken] = useState('');
+  const recaptchaRef = useRef(null);
 
   const universityFlow = needsUniversityDetails(form.educationStatus);
   const employment = needsEmploymentStatus(form.educationStatus);
@@ -27,7 +28,7 @@ export default function VolunteerApply() {
 
   const submit = async event => {
     event.preventDefault();
-    if (import.meta.env.VITE_RECAPTCHA_SITE_KEY && !recaptchaToken) {
+    if (RECAPTCHA_ENABLED && !recaptchaToken) {
       setResult('Lütfen "Ben robot değilim" onay kutusunu işaretleyin.');
       return;
     }
@@ -53,6 +54,7 @@ export default function VolunteerApply() {
     } catch (error) {
       setResult(error.message);
     } finally {
+      recaptchaRef.current?.reset();
       setLoading(false);
     }
   };
@@ -71,6 +73,7 @@ export default function VolunteerApply() {
 
         {/* Google reCAPTCHA Doğrulama */}
         <GoogleRecaptcha
+          ref={recaptchaRef}
           onChange={setRecaptchaToken}
         />
 

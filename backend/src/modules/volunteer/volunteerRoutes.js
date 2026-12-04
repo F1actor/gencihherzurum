@@ -3,7 +3,6 @@ const { query } = require('../../config/database');
 const { authenticateToken, requireRole } = require('../../middleware/authMiddleware');
 const { sendVolunteerForwardEmail } = require('../../services/emailService');
 const {
-  verifyHoneypot,
   verifyRecaptcha,
   createStrictLimiter
 } = require('../../middleware/botProtection');
@@ -20,7 +19,7 @@ const volunteerFormLimiter = createStrictLimiter({
   message: 'Çok fazla başvuru denemesi yapıldı. Lütfen 15 dakika bekleyin.'
 });
 
-router.post('/', volunteerFormLimiter, verifyHoneypot, verifyRecaptcha, async (req, res, next) => {
+router.post('/', volunteerFormLimiter, verifyRecaptcha, async (req, res, next) => {
   const fullName = clean(req.body, 'fullName');
   const phoneNumber = clean(req.body, 'phoneNumber', 50);
   const educationStatus = clean(req.body, 'educationStatus', 60);
