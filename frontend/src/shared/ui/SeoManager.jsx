@@ -12,6 +12,7 @@ const TITLES = {
   '/basarilarimiz': 'Başarılarımız',
   '/haberler': 'Haberler',
   '/gonullu': 'Gönüllü Başvurusu',
+  '/yetim-sponsoru': 'Yetim Sponsoru Ol',
   '/basvuru': 'Muhabbet Okulu Başvurusu',
   '/etkinlikler': 'Etkinlikler',
   '/kvkk': 'KVKK Aydınlatma Metni',

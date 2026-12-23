@@ -16,6 +16,7 @@ const systemRoutes = require('./src/modules/system/systemRoutes');
 const llmRoutes = require('./src/modules/llm/llmRoutes');
 const muhabbetRoutes = require('./src/modules/muhabbet/muhabbetRoutes');
 const volunteerRoutes = require('./src/modules/volunteer/volunteerRoutes');
+const orphanSponsorRoutes = require('./src/modules/orphanSponsors/orphanSponsorRoutes');
 const publicPostRoutes = require('./src/modules/publicPosts/publicPostRoutes');
 const newsRoutes = require('./src/modules/news/newsRoutes');
 const applicationEventRoutes = require('./src/modules/applicationEvents/applicationEventRoutes');
@@ -54,6 +55,7 @@ const publicPostsOnly = limiter => (req, res, next) => (
 app.use('/api/auth', publicPostsOnly(createRateLimiter({ windowMs: 15 * 60 * 1000, max: 30 })));
 app.use('/api/muhabbet/apply', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 10 })));
 app.use('/api/volunteers', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })));
+app.use('/api/orphan-sponsors', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })));
 app.use('/api/application-events', publicPostsOnly(createRateLimiter({ windowMs: 60 * 60 * 1000, max: 30 })));
 
 // Uploads (kanıt resimleri) static olarak sun
@@ -68,6 +70,7 @@ app.use('/api/system', systemRoutes);
 app.use('/api/llm', llmRoutes);
 app.use('/api/muhabbet', muhabbetRoutes);
 app.use('/api/volunteers', volunteerRoutes);
+app.use('/api/orphan-sponsors', orphanSponsorRoutes);
 app.use('/api/public-posts', publicPostRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/application-events', applicationEventRoutes);

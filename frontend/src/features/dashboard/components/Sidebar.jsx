@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Users, Award, CheckSquare, Bell, Calendar, LogOut, Moon, Sun, User, Shield, BarChart2, TrendingUp, X, Download, Image as ImageIcon, Filter, Search, Settings, Target, Menu } from 'lucide-react';
+import { HeartHandshake, Users, Award, CheckSquare, Bell, Calendar, LogOut, Moon, Sun, User, Shield, BarChart2, TrendingUp, X, Download, Image as ImageIcon, Filter, Search, Settings, Target, Menu } from 'lucide-react';
 import logoImg from '../../../assets/logo.jpg';
 
 /**
@@ -19,6 +19,7 @@ export default function Sidebar({
     { id: 'overview', icon: <Shield size={18} />, label: 'Genel Panel' },
     { id: 'presidents', icon: <Users size={18} />, label: 'Birim Başkanları' },
     { id: 'volunteers', icon: <Users size={18} />, label: 'Gönüllü Başvuruları' },
+    { id: 'orphanSponsors', icon: <HeartHandshake size={18} />, label: 'Yetim Sponsorları' },
     { id: 'eventApplications', icon: <Calendar size={18} />, label: 'Etkinlik Başvuruları' },
     { id: 'reports', icon: <BarChart2 size={18} />, label: 'Raporlar' },
     { id: 'tasks', icon: <CheckSquare size={18} />, label: 'Görevler' },

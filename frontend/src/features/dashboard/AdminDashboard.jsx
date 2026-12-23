@@ -22,6 +22,7 @@ import PerformancePanel from '../reports/PerformancePanel';
 import MonthlyReportPanel from '../reports/MonthlyReportPanel';
 import MuhabbetAdminPanel from '../muhabbet/MuhabbetAdminPanel';
 import VolunteerApplications from '../public/VolunteerApplications';
+import OrphanSponsorApplications from '../orphanSponsors/OrphanSponsorApplications';
 import EventApplicationsPanel from './EventApplicationsPanel';
 import { SiteContentManager } from '../public/PublicPosts';
 import { API_URL, getAssetUrl } from '../../shared/config/api';
@@ -569,6 +570,7 @@ export default function AdminDashboard() {
               {activeTab === 'overview' && 'Yönetim Paneli'}
               {activeTab === 'presidents' && 'Birim Başkanları Listesi'}
               {activeTab === 'volunteers' && 'Gönüllü Başvuruları'}
+              {activeTab === 'orphanSponsors' && 'Yetim Sponsor Başvuruları'}
               {activeTab === 'eventApplications' && 'Etkinlik Başvuruları'}
               {activeTab === 'reports' && 'Raporlar ve Liderlik'}
               {activeTab === 'tasks' && 'Görevler ve Hedefler'}
@@ -604,6 +606,7 @@ export default function AdminDashboard() {
 
         {/* TAB 1: OVERVIEW */}
         {activeTab === 'volunteers' && <VolunteerApplications />}
+        {activeTab === 'orphanSponsors' && <OrphanSponsorApplications />}
         {activeTab === 'eventApplications' && <EventApplicationsPanel />}
         {activeTab === 'publicPosts' && <SiteContentManager />}
         {activeTab === 'overview' && (

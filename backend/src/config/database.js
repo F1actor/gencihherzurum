@@ -143,6 +143,12 @@ async function initDatabase() {
         statusNote VARCHAR(1000) NULL, forwardedToUserId INT NULL, forwardedAt DATETIME NULL, kvkkAccepted TINYINT(1) NOT NULL DEFAULT 0,
         createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
+      `CREATE TABLE IF NOT EXISTS orphan_sponsor_applications (
+        id INT AUTO_INCREMENT PRIMARY KEY, fullName VARCHAR(255) NOT NULL, phoneNumber VARCHAR(50) NOT NULL,
+        city VARCHAR(60) NOT NULL, district VARCHAR(60) NOT NULL, regularSponsor TINYINT(1) NOT NULL DEFAULT 0,
+        kvkkAccepted TINYINT(1) NOT NULL DEFAULT 0, applicationStatus VARCHAR(40) NOT NULL DEFAULT 'NEW',
+        statusNote VARCHAR(1000) NULL, createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+      ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`,
       `CREATE TABLE IF NOT EXISTS application_events (
         id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(255) NOT NULL, description TEXT NULL, eventDate VARCHAR(10) NULL,
         eventTime VARCHAR(20) NULL, location VARCHAR(255) NULL, isActive TINYINT(1) NOT NULL DEFAULT 0,
@@ -199,6 +205,7 @@ async function initDatabase() {
     await ensureColumn('users', 'receivesVolunteerApplications', 'TINYINT(1) NOT NULL DEFAULT 0');
     await ensureColumn('application_event_entries', 'employmentStatus', 'VARCHAR(40) NULL');
     await ensureIndex('volunteer_applications', 'idx_volunteer_status_date', '`applicationStatus`, `createdAt`');
+    await ensureIndex('orphan_sponsor_applications', 'idx_orphan_sponsor_phone', '`phoneNumber`');
     await ensureColumn('targets', 'targetName', 'VARCHAR(255) NULL');
     await ensureColumn('targets', 'targetPoints', 'INT NOT NULL DEFAULT 0');
     await ensureIndex('events', 'idx_events_user_date', '`userId`, `eventDate`');

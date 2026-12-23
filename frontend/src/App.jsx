@@ -11,6 +11,7 @@ import logoImg from './assets/logo.jpg';
 // Public Pages
 import PublicHome from './features/public/PublicHome';
 import VolunteerApply from './features/public/VolunteerApply';
+import OrphanSponsorApply from './features/orphanSponsors/OrphanSponsorApply';
 import MuhabbetApply from './features/muhabbet/MuhabbetApply';
 import MuhabbetPortal from './features/muhabbet/MuhabbetPortal';
 import { NewsPage, NewsDetailPage, StaticPage } from './features/public/NewsPages';
@@ -137,6 +138,7 @@ export default function App() {
             <Route path="/haberler/:id" element={<NewsDetailPage />} />
             <Route path="/basvuru" element={<MuhabbetApply />} />
             <Route path="/gonullu" element={<VolunteerApply />} />
+            <Route path="/yetim-sponsoru" element={<OrphanSponsorApply />} />
             <Route path="/etkinlikler" element={<EventFormsPage />} />
             <Route path="/etkinlikler/:id" element={<EventApplicationForm />} />
             <Route path="/kvkk" element={<KvkkPage />} />
